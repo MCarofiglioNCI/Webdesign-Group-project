@@ -1,6 +1,31 @@
 /* games.css - Games page specific styles
-   Owner: Member 2 (filter bar, cards, chips, modal) */
+   Owner: Member 2 (filter bar, game shelf, modal) */
 
+
+/* ---------- Genre colours ----------
+   Each box's spine colour comes from its genre (data-genre in
+   games.js). Extra genre colours are defined once here. */
+:root {
+  --arc-genre-racing:   #ff8a00;
+  --arc-genre-pinball:  #b26bff;
+  --arc-genre-platform: #5b8cff;
+  --arc-genre-sports:   #ff5470;
+  --arc-genre-puzzle:   #9dff3a;
+}
+
+[data-genre] { --box-color: var(--arc-neon); } /* fallback */
+[data-genre="maze"]     { --box-color: var(--arc-neon-3); }
+[data-genre="shooter"]  { --box-color: var(--arc-neon); }
+[data-genre="fighting"] { --box-color: var(--arc-neon-2); }
+[data-genre="rhythm"]   { --box-color: var(--arc-good); }
+[data-genre="racing"]   { --box-color: var(--arc-genre-racing); }
+[data-genre="pinball"]  { --box-color: var(--arc-genre-pinball); }
+[data-genre="platform"] { --box-color: var(--arc-genre-platform); }
+[data-genre="sports"]   { --box-color: var(--arc-genre-sports); }
+[data-genre="puzzle"]   { --box-color: var(--arc-genre-puzzle); }
+
+
+/* ---------- Filter bar ---------- */
 .arc-filterbar {
   background: var(--arc-surface);
   border: 1px solid var(--arc-line);
@@ -10,3 +35,284 @@
 }
 .arc-filterbar-row { display: flex; align-items: center; gap: .6rem; margin-top: .8rem; flex-wrap: wrap; }
 .arc-count { color: var(--arc-muted); font-size: .85rem; margin-left: auto; }
+
+
+/* ---------- The shelf ----------
+   .arc-shelf-stage is the "camera": perspective sets how strong
+   the depth looks. From the shelf down to the box faces, every
+   layer has transform-style: preserve-3d, so they all share ONE
+   3D space. (overflow: hidden, opacity or filter on any of these
+   layers would flatten it, so avoid them here.) */
+.arc-shelf-hint { color: var(--arc-muted); font-size: .9rem; margin-bottom: .5rem; }
+
+.arc-shelf-stage {
+  perspective: 1100px;
+  perspective-origin: 50% 40%;
+}
+
+/* Every row has the same height, so one repeating gradient can
+   paint a plank (neon edge + board) at the bottom of each row. */
+.arc-shelf {
+  --spine: 46px;        /* box thickness = spine width */
+  --cover: 165px;       /* box depth = cover width */
+  --box-height: 230px;
+  --plank: 14px;
+
+  /* Pulled-out box (hover / focus). With a turn, keep --pull-out at
+     half the box depth: the box's centre then sits on the shelf
+     front, so its sides can't cut into the neighbours. Turns up to
+     about -25deg stay clean. Set --turn to 0deg for a straight
+     slide, and then --pull-out can be anything. */
+  --pull-out: calc(var(--cover) / 2);
+  --turn: -20deg;
+  --lift: 8px;
+
+  --row-height: calc(var(--box-height) + 2.5rem + var(--plank));
+
+  display: grid;
+  grid-template-columns: repeat(auto-fill, calc(var(--spine) + 2px));
+  grid-auto-rows: var(--row-height);
+  align-items: end;
+  padding: 0 1rem;
+  border-inline: var(--plank) solid var(--arc-surface-2);
+  border-radius: var(--arc-radius) var(--arc-radius) 0 0;
+  transform-style: preserve-3d;
+
+  background: repeating-linear-gradient(
+    to bottom,
+    transparent 0 calc(var(--row-height) - var(--plank)),
+    var(--arc-neon) calc(var(--row-height) - var(--plank)) calc(var(--row-height) - var(--plank) + 2px),
+    var(--arc-surface-2) calc(var(--row-height) - var(--plank) + 2px) var(--row-height)
+  );
+}
+
+
+/* ---------- One game box ----------
+   The <button> never moves: it is the box's slot on the shelf.
+   Only the box inside it moves, and that box ignores the mouse
+   (pointer-events: none), so hovering and clicking always go by
+   the slot. A pulled-out box can't "steal" the mouse from its
+   neighbours, and the next box is always one slot away. */
+.arc-box {
+  position: relative;
+  width: var(--spine);
+  height: var(--box-height);
+  margin-bottom: var(--plank);   /* stand on the plank */
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--arc-text);
+  cursor: pointer;
+  transform-style: preserve-3d;
+}
+.arc-box:focus-visible { outline: none; }
+/* The button stays behind the pulled-out box, so draw the focus
+   ring on the spine, which comes forward with it. */
+.arc-box:focus-visible .arc-box-spine {
+  outline: 3px solid var(--arc-neon-3);
+  outline-offset: 3px;
+}
+
+/* The box itself. Its centre sits half a box-depth behind the
+   shelf front, so the spine lines up with the plank edge. */
+.arc-box-body {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transform: translateZ(calc(var(--cover) / -2));
+  transition: transform .35s cubic-bezier(.22, 1, .36, 1);
+  pointer-events: none;
+}
+
+/* Pulled out: slide towards the visitor, lift a little and turn
+   around the box's own centre to show part of the cover.
+   Sizes are set on .arc-shelf above. */
+.arc-box:hover .arc-box-body,
+.arc-box:focus-visible .arc-box-body {
+  transform:
+    translateZ(calc(var(--cover) / -2 + var(--pull-out)))
+    translateY(calc(var(--lift) * -1))
+    rotateY(var(--turn));
+}
+
+/* ---------- The four faces ----------
+   Each face starts centred on the box, then is turned to face its
+   direction and pushed out by half the box size along it:
+     rotate first (which way the face points),
+     then translateZ (how far from the centre). */
+.arc-box-face {
+  position: absolute;
+  top: 0;
+  height: var(--box-height);
+  backface-visibility: hidden;   /* hide faces pointing away */
+  border-radius: 2px;
+}
+
+/* Spine: no turn, half a box-depth towards us */
+.arc-box-spine {
+  left: 0;
+  width: var(--spine);
+  transform: translateZ(calc(var(--cover) / 2));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: .7rem 0 .5rem;
+  border-block: 10px solid var(--box-color);
+  background:
+    linear-gradient(to right, rgba(0, 0, 0, .45), transparent 25%, transparent 75%, rgba(0, 0, 0, .45)),
+    var(--arc-surface-2);
+  transition: box-shadow .35s ease;
+}
+.arc-box-title {
+  writing-mode: vertical-rl;
+  max-height: calc(var(--box-height) - 4.5rem);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-weight: 800;
+  font-size: .8rem;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+.arc-box-year {
+  font-family: var(--arc-font-display);
+  font-size: .55rem;
+  color: var(--box-color);
+}
+
+/* Cover (right side) and back (left side) are as wide as the box
+   is deep. left: centres them on the box before turning. */
+.arc-box-cover,
+.arc-box-back {
+  left: calc((var(--spine) - var(--cover)) / 2);
+  width: var(--cover);
+}
+.arc-box-cover {
+  transform: rotateY(90deg) translateZ(calc(var(--spine) / 2));
+  display: flex;
+  flex-direction: column;
+  gap: .3rem;
+  padding: .6rem;
+  overflow: hidden;
+  text-align: left;
+  background: var(--arc-surface);
+  border-left: 3px solid var(--box-color);
+}
+.arc-box-back {
+  transform: rotateY(-90deg) translateZ(calc(var(--spine) / 2));
+  background: var(--arc-bg);
+  border: 1px solid var(--arc-line);
+}
+
+/* Top: as tall as the box is deep, tipped back to lie flat */
+.arc-box-top {
+  left: 0;
+  top: calc((var(--box-height) - var(--cover)) / 2);
+  width: var(--spine);
+  height: var(--cover);
+  transform: rotateX(90deg) translateZ(calc(var(--box-height) / 2));
+  background: linear-gradient(to bottom, var(--arc-surface-2), var(--arc-surface));
+  border: 1px solid var(--arc-line);
+}
+
+.arc-box:hover .arc-box-spine,
+.arc-box:focus-visible .arc-box-spine {
+  box-shadow: 0 0 22px var(--box-color);
+}
+
+/* Text on the cover */
+.arc-box-cover .arc-cover-art { height: 52%; flex-shrink: 0; }
+.arc-box-name { font-weight: 800; font-size: .85rem; text-transform: uppercase; line-height: 1.2; }
+.arc-box-meta { font-size: .72rem; color: var(--arc-muted); }
+.arc-box-cta {
+  margin-top: auto;
+  font-size: .65rem;
+  font-weight: 700;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--box-color);
+}
+
+
+/* ---------- Cover art (drawn in CSS) ----------
+   Dark-to-genre-colour gradient, a glowing circle (::before)
+   and scanlines on top (::after). Used on boxes and in the modal. */
+.arc-cover-art {
+  position: relative;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 4px;
+  border: 1px solid var(--arc-line);
+  background: linear-gradient(135deg, var(--arc-bg), color-mix(in srgb, var(--box-color) 35%, var(--arc-bg)));
+}
+.arc-cover-art::before {
+  content: '';
+  position: absolute;
+  width: 45%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--box-color);
+  box-shadow: 0 0 24px var(--box-color);
+  opacity: .85;
+}
+.arc-cover-art::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    to bottom,
+    transparent 0 6px,
+    color-mix(in srgb, var(--arc-bg) 65%, transparent) 6px 8px
+  );
+}
+.arc-cover-genre {
+  position: relative;
+  z-index: 1;   /* above the scanlines */
+  padding: .15rem .45rem;
+  font-size: .62rem;
+  font-weight: 700;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--box-color);
+  background: color-mix(in srgb, var(--arc-bg) 85%, transparent);
+  border: 1px solid var(--box-color);
+}
+
+
+/* Smaller boxes on phones, so about seven fit on a row */
+@media (max-width: 576px) {
+  .arc-shelf {
+    --spine: 40px;
+    --cover: 130px;
+    --box-height: 190px;
+    padding: 0 .5rem;
+    border-inline-width: 8px;
+  }
+}
+
+/* Less motion: the box still steps out, but without animating */
+@media (prefers-reduced-motion: reduce) {
+  .arc-box-body,
+  .arc-box-spine { transition: none; }
+}
+
+
+/* ---------- Details modal ---------- */
+.arc-modal-art .arc-cover-art {
+  aspect-ratio: 4 / 3;
+  border: 2px solid var(--box-color);
+  border-radius: var(--arc-radius);
+}
+.arc-modal-art .arc-cover-genre { font-size: .8rem; }
+.arc-modal-desc { color: var(--arc-muted); }
+.arc-modal-facts {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: .35rem 1.2rem;
+  margin-bottom: 1.4rem;
+}
+.arc-modal-facts dt { color: var(--arc-muted); font-weight: 600; }
+.arc-modal-facts dd { margin: 0; }
+.arc-modal-genre { text-transform: capitalize; }

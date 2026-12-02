@@ -103,8 +103,12 @@
       </div>
     </div>
 
-    <!-- Card grid filled by js/games.js from js/data/games.js -->
-    <div id="gamesGrid" class="row g-4"></div>
+    <!-- Shelf of game boxes, filled by js/games.js from js/data/games.js -->
+    <p class="arc-shelf-hint" data-i18n="games.shelfHint">Pick a box off the shelf to see the details.</p>
+    <!-- stage = the "camera" (perspective) looking at the shelf -->
+    <div class="arc-shelf-stage">
+      <div id="gamesGrid" class="arc-shelf"></div>
+    </div>
     <p id="noResults" class="arc-empty d-none" data-i18n="games.noResults">No cabinets match those filters.</p>
 
     <!-- Details modal, opened by js/games.js -->
