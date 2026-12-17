@@ -4,7 +4,7 @@ Retro-neon arcade website for the Web Design & Client Side Scripting
 group project (60%). See `CA2_Group_Project_Plan.docx` for the full
 work split.
 
-Live site: https://bencesimonnci.github.io/Webdesign-Group-project/
+Live site: https://mcarofiglionci.github.io/Webdesign-Group-project/
 
 ---
 
