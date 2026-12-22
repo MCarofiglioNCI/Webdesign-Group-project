@@ -181,6 +181,14 @@
   color: var(--box-color);
 }
 
+.arc-box-heart { color: var(--arc-neon-2); }
+
+.arc-box-year .arc-box-heart {
+  display: block;
+  font-size: .8rem;
+  text-align: center;
+}
+
 /* Cover (right side) and back (left side) are as wide as the box
    is deep. left: centres them on the box before turning. */
 .arc-box-cover,

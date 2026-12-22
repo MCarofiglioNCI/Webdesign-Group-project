@@ -44,7 +44,9 @@ function buildCoverArt(game) {
    data-genre picks the colours in games.css.
    ------------------------------------------------------------- */
 function buildGameBox(game) {
-  const label = ARC_I18N.t('games.box.label', { name: game.name })
+  const isFavourite = favourites.includes(game.id)
+  const heart = isFavourite ? '<span class="arc-box-heart">♥</span>' : ''
+  const label = ARC_I18N.t('games.box.label', { name: game.name }) + (isFavourite ? ' (favourite)' : '')  
   const shortYear = "'" + String(game.year).slice(2) // 1980 -> '80
   const players = ARC_I18N.t('games.card.players', { players: game.players })
   const price = ARC_I18N.t('games.card.price', { price: game.pricePerPlay.toFixed(2) })
@@ -54,12 +56,12 @@ function buildGameBox(game) {
       <span class="arc-box-body">
         <span class="arc-box-face arc-box-spine">
           <span class="arc-box-title">${game.name}</span>
-          <span class="arc-box-year">${shortYear}</span>
+          <span class="arc-box-year">${heart}${shortYear}</span>
         </span>
         <span class="arc-box-face arc-box-cover">
           ${buildCoverArt(game)}
           <span class="arc-box-name">${game.name}</span>
-          <span class="arc-box-meta">${players} · ${price}</span>
+          <span class="arc-box-meta">${players} · ${price} ${heart}</span>
           <span class="arc-box-cta">Tap for details</span>
         </span>
         <span class="arc-box-face arc-box-back"></span>
@@ -70,6 +72,31 @@ function buildGameBox(game) {
     </button>`
 }
 
+/* ---------- Favourites ----------
+   A list of game ids, saved in localStorage as text */
+let favourites = JSON.parse(localStorage.getItem('arc-favourites')) || []
+
+// The heart button in the modal adds or removes the open game
+function toggleFavourite() {
+  if (favourites.includes(openGameId)) {
+    favourites = favourites.filter((id) => id !== openGameId)
+  } else {
+    favourites.push(openGameId)
+  }
+  localStorage.setItem('arc-favourites', JSON.stringify(favourites))
+
+  document.getElementById('favButton').setAttribute('aria-pressed', favourites.includes(openGameId))
+  applyFilters()
+}
+
+function isFavouritesOnly() {
+  return document.getElementById('favToggle').getAttribute('aria-pressed') === 'true'
+}
+
+function toggleFavouritesOnly() {
+  document.getElementById('favToggle').setAttribute('aria-pressed', !isFavouritesOnly())
+  applyFilters()
+}
 
 /* ---------- Filters and sorting ----------
    Adapted from my CA1 project (experiences.js) */
@@ -129,7 +156,8 @@ function applyFilters() {
       game.name.toLowerCase().includes(searchText) &&
       (game.genre === selectedGenre || selectedGenre === 'all') &&
       (game.decade === selectedDecade || selectedDecade === 'all') &&
-      game.players >= selectedPlayers
+      game.players >= selectedPlayers &&
+      (favourites.includes(game.id) || !isFavouritesOnly())
     ) {
       filteredGames.push(game)
     }
@@ -151,7 +179,11 @@ function applyFilters() {
 
   document.getElementById('resultsCount').textContent =
     `Showing ${filteredGames.length} of ${GAMES.length} cabinets`
-  document.getElementById('noResults').classList.toggle('d-none', filteredGames.length > 0)
+  const noResults = document.getElementById('noResults')
+  noResults.classList.toggle('d-none', filteredGames.length > 0)
+  noResults.textContent = isFavouritesOnly() && favourites.length === 0
+    ? 'No favourites yet. Open a game and press the heart to save it here.'
+    : 'No cabinets match those filters.'
 }
 
 function resetFilters() {
@@ -160,7 +192,8 @@ function resetFilters() {
   document.getElementById('decadeFilter').value = 'all'
   document.getElementById('playersFilter').value = '0'
   document.getElementById('sortSelect').value = 'name'
-
+  document.getElementById('favToggle').setAttribute('aria-pressed', false)
+  
   applyFilters()
 }
 
@@ -181,8 +214,8 @@ function presetFilterFromUrl() {
    DETAILS MODAL (Bootstrap)
    ------------------------------------------------------------- */
 
-// The box that opened the modal, so focus can go back to it.
-let lastOpenedBox = null
+// The game shown in the modal
+let openGameId = null
 
 function findGameById(id) {
   return GAMES.find(function (game) {
@@ -216,35 +249,37 @@ function openGameModal(game) {
           <dt>${ARC_I18N.t('games.modal.players')}</dt> <dd>${game.players}</dd>
           <dt>${ARC_I18N.t('games.modal.price')}</dt>   <dd>${priceText}</dd>
         </dl>
-        <a class="arc-btn arc-btn-neon" href="booking.html?game=${game.id}">${ARC_I18N.t('games.card.book')}</a>
+        <div class="d-flex flex-wrap align-items-center gap-3">
+          <a class="arc-btn arc-btn-neon" href="booking.html?game=${game.id}">${ARC_I18N.t('games.card.book')}</a>
+          <button id="favButton" class="arc-chip" type="button" aria-pressed="${favourites.includes(game.id)}">♥ Favourite</button>
+        </div>      
       </div>
     </div>`
 
+  document.getElementById('favButton').addEventListener('click', toggleFavourite)
   const modalElement = document.getElementById('gameModal')
   bootstrap.Modal.getOrCreateInstance(modalElement).show()
 }
 
-// One listener on the whole shelf ("event delegation"). The boxes
-// are redrawn on every search, so listeners on each box would be
-// lost; the shelf itself never changes.
+// Listener for clicks on shelf elements.
 function handleShelfClick(event) {
   const box = event.target.closest('.arc-box')
   if (box === null) {
     return // clicked the gap between boxes
   }
 
-  lastOpenedBox = box
-  openGameModal(findGameById(box.dataset.id))
+  openGameId = box.dataset.id
+  openGameModal(findGameById(openGameId))
 }
 
 // Bootstrap only returns focus automatically when a modal is opened
 // with data-bs-toggle, so we do it ourselves for keyboard users.
 function returnFocusToBox() {
-  if (lastOpenedBox !== null && document.contains(lastOpenedBox)) {
-    lastOpenedBox.focus()
-  }
+  // The box is gone if it was just removed from the favourites being shown
+  const box = document.querySelector(`.arc-box[data-id="${openGameId}"]`)
+  const target = box || document.getElementById('favToggle')
+  target.focus()
 }
-
 
 /* ---------- Start-up ---------- */
 document.addEventListener('DOMContentLoaded', function () {
@@ -261,6 +296,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
   document.getElementById('gamesGrid').addEventListener('click', handleShelfClick)
   document.getElementById('gameModal').addEventListener('hidden.bs.modal', returnFocusToBox)
+  document.getElementById('favToggle').addEventListener('click', toggleFavouritesOnly)
 })
 
 // The browser refills the dropdowns after the Back button, so filter again
