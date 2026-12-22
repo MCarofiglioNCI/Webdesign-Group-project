@@ -81,7 +81,11 @@
         </div>
         <div class="col-6 col-md-2">
           <label class="form-label" for="playersFilter" data-i18n="games.filters.players">Players</label>
-          <select id="playersFilter" class="form-select"><option value="" data-i18n="games.filters.all">All</option></select>
+            <select id="playersFilter" class="form-select">
+              <option value="0" data-i18n="games.filters.all">All</option>
+              <option value="2">2 or more</option>
+              <option value="4">4 or more</option>
+            </select>
         </div>
         <div class="col-6 col-md-2">
           <label class="form-label" for="decadeFilter" data-i18n="games.filters.decade">Decade</label>
@@ -99,7 +103,7 @@
       <div class="arc-filterbar-row">
         <button id="favToggle" class="arc-chip" type="button" aria-pressed="false" data-i18n="games.filters.favs">&#9829; Favourites only</button>
         <button id="resetFilters" class="arc-chip" type="button" data-i18n="games.filters.reset">Reset</button>
-        <span id="resultsCount" class="arc-count"></span>
+        <span id="resultsCount" class="arc-count" role="status"></span>      
       </div>
     </div>
 

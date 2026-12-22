@@ -71,54 +71,111 @@ function buildGameBox(game) {
 }
 
 
-/* -------------------------------------------------------------
-   DOES THIS GAME PASS THE FILTERS?
-   Returns true (show it) or false (hide it).
-   To add a filter: read the dropdown's value, and return false
-   when the game doesn't match. Example for genre:
+/* ---------- Filters and sorting ----------
+   Adapted from my CA1 project (experiences.js) */
 
-     const genre = document.getElementById('genreFilter').value
-     if (genre !== '' && game.genre !== genre) {
-       return false
-     }
-   ------------------------------------------------------------- */
-function gameMatchesFilters(game) {
-  const searchText = document.getElementById('gamesSearch').value.trim().toLowerCase()
-
-  // Search: hide the game if its name doesn't contain the typed text.
-  if (searchText !== '' && !game.name.toLowerCase().includes(searchText)) {
-    return false
+function renderGames(gameList) {
+  let html = ''
+  for (const game of gameList) {
+    html += buildGameBox(game)
   }
-
-  return true
+  document.getElementById('gamesGrid').innerHTML = html
 }
 
+function populateFilters(gameList) {
+  const genres = []
+  const decades = []
 
-/* -------------------------------------------------------------
-   DRAW THE SHELF
-   Called on page load, on every filter change, and when the
-   language changes.
-   ------------------------------------------------------------- */
-function renderGamesGrid() {
-  const grid = document.getElementById('gamesGrid')
-  let html = ''
-  let shownCount = 0
+  for (const game of gameList) {
+    if (!genres.includes(game.genre)) {
+      genres.push(game.genre)
+    }
+    if (!decades.includes(game.decade)) {
+      decades.push(game.decade)
+    }
+  }
+  genres.sort()
+  decades.sort()
+
+  fillSelect(document.getElementById('genreFilter'), genres)
+  fillSelect(document.getElementById('decadeFilter'), decades)
+}
+
+function fillSelect(selectElement, values) {
+  selectElement.innerHTML = '<option value="all">All</option>'
+
+  for (const value of values) {
+    const option = document.createElement('option')
+    option.value = value
+    option.textContent = capitalise(value)
+    selectElement.appendChild(option)
+  }
+}
+
+function capitalise(text) {
+  return text.charAt(0).toUpperCase() + text.slice(1)
+}
+
+function applyFilters() {
+  const searchText = document.getElementById('gamesSearch').value.trim().toLowerCase()
+  const selectedGenre = document.getElementById('genreFilter').value
+  const selectedDecade = document.getElementById('decadeFilter').value
+  const selectedPlayers = parseInt(document.getElementById('playersFilter').value) || 0
+  const sortBy = document.getElementById('sortSelect').value
+  const filteredGames = []
 
   for (const game of GAMES) {
-    if (gameMatchesFilters(game)) {
-      html += buildGameBox(game)
-      shownCount++
+    if (
+      game.name.toLowerCase().includes(searchText) &&
+      (game.genre === selectedGenre || selectedGenre === 'all') &&
+      (game.decade === selectedDecade || selectedDecade === 'all') &&
+      game.players >= selectedPlayers
+    ) {
+      filteredGames.push(game)
     }
   }
 
-  grid.innerHTML = html
+  // Always sort by name first, so games with the same year or price stay in A-Z order
+  filteredGames.sort((a, b) => a.name.localeCompare(b.name))
 
-  document.getElementById('resultsCount').textContent = ARC_I18N.t('games.count', { count: shownCount })
+  switch (sortBy) {
+    case 'newest':
+      filteredGames.sort((a, b) => b.year - a.year)
+      break
+    case 'cheapest':
+      filteredGames.sort((a, b) => a.pricePerPlay - b.pricePerPlay)
+      break
+  }
 
-  // Show "No cabinets match" only when the shelf is empty.
-  document.getElementById('noResults').classList.toggle('d-none', shownCount > 0)
+  renderGames(filteredGames)
+
+  document.getElementById('resultsCount').textContent =
+    `Showing ${filteredGames.length} of ${GAMES.length} cabinets`
+  document.getElementById('noResults').classList.toggle('d-none', filteredGames.length > 0)
 }
 
+function resetFilters() {
+  document.getElementById('gamesSearch').value = ''
+  document.getElementById('genreFilter').value = 'all'
+  document.getElementById('decadeFilter').value = 'all'
+  document.getElementById('playersFilter').value = '0'
+  document.getElementById('sortSelect').value = 'name'
+
+  applyFilters()
+}
+
+// Lets other pages link to a filtered shelf, e.g. games.html?genre=racing
+function presetFilterFromUrl() {
+  const genreFromUrl = new URLSearchParams(window.location.search).get('genre')
+  const genreSelect = document.getElementById('genreFilter')
+
+  // Only apply it if it matches one of the dropdown options, so a wrong URL is ignored
+  for (const option of genreSelect.options) {
+    if (option.value === genreFromUrl) {
+      genreSelect.value = genreFromUrl
+    }
+  }
+}
 
 /* -------------------------------------------------------------
    DETAILS MODAL (Bootstrap)
@@ -189,16 +246,24 @@ function returnFocusToBox() {
 }
 
 
-/* -------------------------------------------------------------
-   START-UP
-   'input' fires on every key press in the search box.
-   For dropdowns use 'change' instead.
-   ------------------------------------------------------------- */
+/* ---------- Start-up ---------- */
 document.addEventListener('DOMContentLoaded', function () {
-  renderGamesGrid()
-  document.getElementById('gamesSearch').addEventListener('input', renderGamesGrid)
+  populateFilters(GAMES)
+  presetFilterFromUrl()
+  applyFilters()
+
+  document.getElementById('gamesSearch').addEventListener('input', applyFilters)
+  document.getElementById('genreFilter').addEventListener('change', applyFilters)
+  document.getElementById('playersFilter').addEventListener('change', applyFilters)
+  document.getElementById('decadeFilter').addEventListener('change', applyFilters)
+  document.getElementById('sortSelect').addEventListener('change', applyFilters)
+  document.getElementById('resetFilters').addEventListener('click', resetFilters)
+
   document.getElementById('gamesGrid').addEventListener('click', handleShelfClick)
   document.getElementById('gameModal').addEventListener('hidden.bs.modal', returnFocusToBox)
 })
 
-ARC_I18N.onChange(renderGamesGrid)
+// The browser refills the dropdowns after the Back button, so filter again
+window.addEventListener('pageshow', applyFilters)
+
+ARC_I18N.onChange(applyFilters)
