@@ -60,11 +60,13 @@ function buildGameBox(game) {
           ${buildCoverArt(game)}
           <span class="arc-box-name">${game.name}</span>
           <span class="arc-box-meta">${players} · ${price}</span>
-          <span class="arc-box-cta">${ARC_I18N.t('games.box.cta')}</span>
+          <span class="arc-box-cta">Tap for details</span>
         </span>
         <span class="arc-box-face arc-box-back"></span>
         <span class="arc-box-face arc-box-top"></span>
       </span>
+      <span class="arc-box-label arc-box-label-title">${game.name}</span>
+      <span class="arc-box-label arc-box-label-cta">Click for details</span>
     </button>`
 }
 
