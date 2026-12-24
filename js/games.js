@@ -1,29 +1,7 @@
-/* =============================================================
-   games.js - Games page
-   Owner: Member 2
+// games.js
+// Games page: shelf, filters, favourites and details modal
+// Owener: Michele
 
-   DONE:
-     * every game in js/data/games.js is drawn as a solid 3D game
-       box on a shelf, seen from the spine (styles in css/games.css)
-     * hovering / keyboard focus slides a box out (CSS only)
-     * clicking a box opens the Bootstrap modal #gameModal with the
-       game's details and a link to booking.html?game=<id>
-     * the SEARCH box works, plus results count and #noResults
-
-   TODO (Member 2):
-     * genre / players / decade dropdowns (same idea as search)
-     * sort dropdown (name, newest, cheapest)
-     * favourites saved in localStorage + "favourites only" button
-     * read ?genre=racing from the address bar on page load
-   ============================================================= */
-
-
-/* -------------------------------------------------------------
-   COVER ART
-   Drawn in CSS from the genre colour (a glowing circle with
-   scanlines), so we need no image files. Used on the box cover
-   and in the modal.
-   ------------------------------------------------------------- */
 function buildCoverArt(game) {
   return `
     <span class="arc-cover-art" aria-hidden="true">
@@ -32,17 +10,9 @@ function buildCoverArt(game) {
 }
 
 
-/* -------------------------------------------------------------
-   BUILD ONE GAME BOX
-   The <button> stays still and catches the mouse. Inside it,
-   .arc-box-body is the box that moves. It has four faces placed
-   around its centre, like the sides of a cube:
-     spine  - faces the visitor
-     cover  - right side, seen when the box turns
-     back   - left side
-     top    - lid
-   data-genre picks the colours in games.css.
-   ------------------------------------------------------------- */
+// The box is 3D, so every visible side is its own element: spine, cover, back and top, 
+// with the title and year on the spine. The box is a button so it can be clicked or tapped, 
+// and also focused and opened with Enter or Space.
 function buildGameBox(game) {
   const isFavourite = favourites.includes(game.id)
   const heart = isFavourite ? '<span class="arc-box-heart">♥</span>' : ''
@@ -76,7 +46,7 @@ function buildGameBox(game) {
    A list of game ids, saved in localStorage as text */
 let favourites = JSON.parse(localStorage.getItem('arc-favourites')) || []
 
-// The heart button in the modal adds or removes the open game
+// The heart button in the modal adds or removes the id from the favourites list.
 function toggleFavourite() {
   if (favourites.includes(openGameId)) {
     favourites = favourites.filter((id) => id !== openGameId)
@@ -223,8 +193,7 @@ function findGameById(id) {
   })
 }
 
-// Descriptions live in js/lang/games.js (data.<id>) so they can be
-// translated. t() returns the key itself when nothing is found.
+// Descriptions are in js/lang/games.js. t() returns the key itself if there is none
 function getGameDescription(game) {
   const key = 'games.data.' + game.id
   const text = ARC_I18N.t(key)

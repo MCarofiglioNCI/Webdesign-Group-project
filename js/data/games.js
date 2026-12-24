@@ -1,11 +1,10 @@
 /* =============================================================
    js/data/games.js - the list of arcade machines
-   Owner: Member 2
+   Owner: Michele
 
-   This is the ONE place the games are stored. The Home page,
+   This is the place the games are stored. The Home page,
    the Games page and the Booking form all read from GAMES.
    To add a machine, copy a line and change the values.
-   (These 8 are starters - aim for 20+.)
 
    Each game needs:
      id           short unique name, no spaces (used in links:

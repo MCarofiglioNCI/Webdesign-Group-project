@@ -1,5 +1,5 @@
 /* games.css - Games page specific styles
-   Owner: Member 2 (filter bar, game shelf, modal) */
+   Owner: Michele (filter bar, game shelf, modal) */
 
 
 /* ---------- Genre colours ----------
@@ -37,13 +37,14 @@
 .arc-count { color: var(--arc-muted); font-size: .85rem; margin-left: auto; }
 
 
-/* ---------- The shelf ----------
-   .arc-shelf-stage is the "camera": perspective sets how strong
-   the depth looks. From the shelf down to the box faces, every
-   layer has transform-style: preserve-3d, so they all share ONE
-   3D space. (overflow: hidden, opacity or filter on any of these
-   layers would flatten it, so avoid them here.) */
+/* ---------- The shelf ---------- */
+
 .arc-shelf-hint { color: var(--arc-muted); font-size: .9rem; margin-bottom: .5rem; }
+
+/* perspective attribute used to make the boxes appear to recede into the shelf,
+   MDN reference: https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/perspective
+   The shelf, boxes and box bodies all need preserve-3d to share this perspective.
+   overflow: hidden, opacity or filter on any of them would flatten the boxes. */
 
 .arc-shelf-stage {
   perspective: 1100px;
@@ -58,11 +59,10 @@
   --box-height: 230px;
   --plank: 14px;
 
-  /* Pulled-out box (hover / focus). With a turn, keep --pull-out at
-     half the box depth: the box's centre then sits on the shelf
-     front, so its sides can't cut into the neighbours. Turns up to
-     about -25deg stay clean. Set --turn to 0deg for a straight
-     slide, and then --pull-out can be anything. */
+  /* Variables used in the game box transformations.
+     --pull-out defines how far the box pulls out from the shelf (kept at half the box depth)
+     --turn defines the angle of the box when pulled out
+     --lift defines how high the box lifts off the shelf */
   --pull-out: calc(var(--cover) / 2);
   --turn: -20deg;
   --lift: 8px;
@@ -78,6 +78,8 @@
   border-radius: var(--arc-radius) var(--arc-radius) 0 0;
   transform-style: preserve-3d;
 
+  /* The shelf is a repeating gradient of planks, each with a neon edge and a board.
+     The plank height is var(--plank), and the row height is var(--row-height). */
   background: repeating-linear-gradient(
     to bottom,
     transparent 0 calc(var(--row-height) - var(--plank)),
@@ -87,12 +89,11 @@
 }
 
 
-/* ---------- One game box ----------
-   The <button> never moves: it is the box's slot on the shelf.
-   Only the box inside it moves, and that box ignores the mouse
-   (pointer-events: none), so hovering and clicking always go by
-   the slot. A pulled-out box can't "steal" the mouse from its
-   neighbours, and the next box is always one slot away. */
+/* ---------- Game box ----------
+   transfrom-style: preserve-3d is needed on the box and its body so that the faces can be rotated in 3D.
+   MDN reference: https://developer.mozilla.org/en-US/docs/Web/CSS/transform-style
+   The box is a 3D object that sits on the shelf.
+   The button itself does not move, so that neighbors can be interacted with easily. */
 .arc-box {
   position: relative;
   width: var(--spine);
@@ -106,8 +107,7 @@
   transform-style: preserve-3d;
 }
 .arc-box:focus-visible { outline: none; }
-/* The button stays behind the pulled-out box, so draw the focus
-   ring on the spine, which comes forward with it. */
+/* Focus ring on the spine of the selected box for visibility */
 .arc-box:focus-visible .arc-box-spine {
   outline: 3px solid var(--arc-neon-3);
   outline-offset: 3px;
@@ -120,11 +120,11 @@
   inset: 0;
   transform-style: preserve-3d;
   transform: translateZ(calc(var(--cover) / -2));
-  transition: transform .35s cubic-bezier(.22, 1, .36, 1);
+  transition: transform .35s cubic-bezier(.22, 1, .36, 1); /* played around with this until it felt right */
   pointer-events: none;
 }
 
-/* Pulled out: slide towards the visitor, lift a little and turn
+/* Pulled out: slide towards the screen, lift a little and turn
    around the box's own centre to show part of the cover.
    Sizes are set on .arc-shelf above. */
 .arc-box:hover .arc-box-body,
@@ -136,7 +136,7 @@
 }
 
 /* ---------- The four faces ----------
-   Each face starts centred on the box, then is turned to face its
+   Each face is centred on arc-box-body, then is turned to face its
    direction and pushed out by half the box size along it:
      rotate first (which way the face points),
      then translateZ (how far from the centre). */
