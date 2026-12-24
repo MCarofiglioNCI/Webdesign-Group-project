@@ -12,14 +12,13 @@ Live site: https://mcarofiglionci.github.io/Webdesign-Group-project/
 
 ### 1. Which files are mine?
 
-Each person owns **one HTML page, one CSS file, one JS file and one
-translation file**. Only edit your own files, which means git never clashes.
+Each person owns **specific HTML, JS and CSS files**. Only edit your own files, which means git never clashes.
 
 | Page    | HTML           | CSS               | JS               | Text / translations   | Owner    |
 |---------|----------------|-------------------|------------------|-----------------------|----------|
-| Home    | `index.html`   | `css/home.css`    | `js/home.js`     | `js/lang/home.js`     | Member 1 |
+| Home    | `index.html`   | `css/home.css`    | `js/home.js`     | `js/lang/home.js`     | Michele  |
 | About   | `about.html`   | `css/about.css`   | `js/about.js`    | `js/lang/home.js`     | Member 1 |
-| Games   | `games.html`   | `css/games.css`   | `js/games.js`    | `js/lang/games.js`    | Member 2 |
+| Games   | `games.html`   | `css/games.css`   | `js/games.js`    | `js/lang/games.js`    | Michele  |
 | Events  | `events.html`  | `css/events.css`  | `js/events.js`   | `js/lang/events.js`   | Member 3 |
 | Booking | `booking.html` | `css/booking.css` | `js/booking.js`  | `js/lang/booking.js`  | Member 4 |
 
@@ -27,7 +26,7 @@ Shared files (owned by Member 1, ask before changing): the navbar and
 footer in every page, `css/base.css`, `js/main.js`, `js/i18n.js`,
 `js/lang/common.js`.
 
-Data lists: `js/data/games.js` (Member 2) and `js/data/events.js`
+Data lists: `js/data/games.js` (Michele) and `js/data/events.js`
 (Member 3).
 
 ### 2. How to see the site
@@ -35,7 +34,7 @@ Data lists: `js/data/games.js` (Member 2) and `js/data/events.js`
 Just double-click `index.html`. No installs or build step needed.
 After saving a change, refresh the browser (Ctrl+F5 if it looks stale).
 
-### 3. How the pieces fit together
+### 3. File structure
 
 ```
 games.html            the page structure (headings, empty grid, buttons)
