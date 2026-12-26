@@ -19,7 +19,7 @@ Each person owns **specific HTML, JS and CSS files**. Only edit your own files, 
 | Home    | `index.html`   | `css/home.css`    | `js/home.js`     | `js/lang/home.js`     | Michele  |
 | About   | `about.html`   | `css/about.css`   | `js/about.js`    | `js/lang/home.js`     | Member 1 |
 | Games   | `games.html`   | `css/games.css`   | `js/games.js`    | `js/lang/games.js`    | Michele  |
-| Events  | `events.html`  | `css/events.css`  | `js/events.js`   | `js/lang/events.js`   | Member 3 |
+| Events  | `events.html`  | `css/events.css`  | `js/events.js`   | `js/lang/events.js`   | Nicky    |
 | Booking | `booking.html` | `css/booking.css` | `js/booking.js`  | `js/lang/booking.js`  | Member 4 |
 
 Shared files (owned by Member 1, ask before changing): the navbar and
@@ -27,7 +27,7 @@ footer in every page, `css/base.css`, `js/main.js`, `js/i18n.js`,
 `js/lang/common.js`.
 
 Data lists: `js/data/games.js` (Michele) and `js/data/events.js`
-(Member 3).
+(Nicky).
 
 ### 2. How to see the site
 
