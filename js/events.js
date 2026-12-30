@@ -75,6 +75,48 @@ function renderEventList() {
 
   container.innerHTML = html;
 }
+/* COUNTDOWN */
+
+  function updateCountdown(){
+    const now = new Date();
+    let nextEvent = null; //next event in calendar
+    let nextDate = null; //next event date (formatted)
+
+    EVENTS.forEach(event => {
+      const eventDate = new Date(event.date + 'T' + event.time); //formatting together the 2 part of the date-time in EVENT
+
+      if(eventDate > now && (nextDate === null || eventDate < nextDate)){
+        nextEvent = event;
+        nextDate = eventDate;
+      }
+    });
+
+    const countdownBox = document.getElementById('nextCountdown');
+    if(nextEvent === null){
+      countdownBox.textContent = 'No upcoming events'; //if there are no events in the future
+      return;
+    }
+    else {
+    const diff = nextDate - now; //time left in milliseconds 
+    const totalSeconds = Math.floor(diff / 1000);
+    const seconds = totalSeconds % 60; 
+    const totalMinutes = Math.floor(totalSeconds / 60);
+    const minutes = totalMinutes % 60;
+    const totalHours = Math.floor(totalMinutes / 60);
+    const hours = totalHours % 24;
+    const days = Math.floor(totalHours / 24);
+    const hoursText = String(hours).padStart(2, '0');
+    const minutesText = String(minutes).padStart(2, '0');
+    const secondsText = String(seconds).padStart(2, '0');
+
+    let dayText = ' Days';
+    if (days === 1){ dayText = ' Day'}; //singular if only 1 day remaining
+
+    countdownBox.textContent = nextEvent.title + ' ' + days + dayText + ' ' + hoursText + ':' + minutesText + ':'+ secondsText;
+
+    }
+  }
+
 
 /* BUTTONS LISTENER*/
 const categoryButtons = document.querySelectorAll('.arc-tabs [data-cat]');
@@ -94,4 +136,6 @@ categoryButtons.forEach(button => {
    START-UP
    ------------------------------------------------------------- */
 document.addEventListener('DOMContentLoaded', renderEventList);
+document.addEventListener('DOMContentLoaded', updateCountdown);
+setInterval(updateCountdown, 1000); // every one second updates the countdown
 ARC_I18N.onChange(renderEventList);
