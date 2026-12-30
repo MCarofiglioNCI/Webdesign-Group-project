@@ -1,6 +1,6 @@
 /* =============================================================
    events.js - Events page
-   Owner: Member 3
+   Owner: Veronica Auretta
 
    DONE (starter, to show the pattern):
      * lists ALL upcoming events in the right-hand column,
@@ -20,6 +20,9 @@
    ============================================================= */
 
 
+/*variables*/
+let activeCategory = '';
+
 /* -------------------------------------------------------------
    BUILD ONE EVENT CARD
    ------------------------------------------------------------- */
@@ -27,12 +30,21 @@ function buildEventCard(event) {
   // Show the date in the visitor's language, e.g. "Sat 5 Dec".
   const dateText = new Date(event.date + 'T' + event.time)
     .toLocaleDateString(ARC_I18N.locale, { weekday: 'short', day: 'numeric', month: 'short' });
+  let priceText;
+
+    if (event.price === 0) { //if the price is 0, display "Free" instead of "€0"
+      priceText = 'Free';
+    }
+    else priceText = 'From €' + event.price;
 
   return `
     <article class="arc-card arc-card-pad mb-3">
       <p class="arc-card-meta">${dateText} · ${event.time}</p>
       <h3 class="arc-card-title">${event.title}</h3>
-      <p class="arc-card-meta">${ARC_I18N.t('events.day.from', { price: event.price })}</p>
+      <span class="arc-card-desc">${'Max participants: ' + event.capacity}</span>
+      <span class="arc-card-desc">${event.category}</span>
+      <p class="arc-card-meta">${priceText}</p>
+      <p class="arc-card-desc">${event.description}</p>
       <a class="arc-btn arc-btn-neon mt-2" href="booking.html?event=${event.id}">
         ${ARC_I18N.t('events.day.book')}
       </a>
@@ -46,14 +58,13 @@ function buildEventCard(event) {
    ------------------------------------------------------------- */
 function renderEventList() {
   const container = document.getElementById('dayEvents');
-
   const today = new Date();
   today.setHours(0, 0, 0, 0);
 
   let html = '';
   for (const event of EVENTS) {
     const eventDate = new Date(event.date + 'T' + event.time);
-    if (eventDate >= today) {
+    if (eventDate >= today && (activeCategory === '' || event.category === activeCategory)) {
       html += buildEventCard(event);
     }
   }
@@ -65,6 +76,19 @@ function renderEventList() {
   container.innerHTML = html;
 }
 
+/* BUTTONS LISTENER*/
+const categoryButtons = document.querySelectorAll('.arc-tabs [data-cat]');
+categoryButtons.forEach(button => {
+  button.addEventListener('click', () => {
+    categoryButtons.forEach(otherBtn => {
+      otherBtn.classList.remove('arc-chip-on');
+    });
+
+    button.classList.add('arc-chip-on');
+    activeCategory = button.getAttribute('data-cat');
+    renderEventList();
+  });  
+});
 
 /* -------------------------------------------------------------
    START-UP
