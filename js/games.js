@@ -3,12 +3,9 @@
 // Owener: Michele
 
 function buildCoverArt(game) {
-  return `
-    <span class="arc-cover-art" aria-hidden="true">
-      <span class="arc-cover-genre">${game.genre}</span>
-    </span>`
+  const src = game.frontImg || `images/covers/placeholder-${game.genre}.png`
+  return `<img class="arc-box-img" src="${src}" alt="">`
 }
-
 
 // The box is 3D, so every visible side is its own element: spine, cover, back and top, 
 // with the title and year on the spine. The box is a button so it can be clicked or tapped, 
@@ -21,12 +18,18 @@ function buildGameBox(game) {
   const players = ARC_I18N.t('games.card.players', { players: game.players })
   const price = ARC_I18N.t('games.card.price', { price: game.pricePerPlay.toFixed(2) })
 
+  let spine = `
+    <span class="arc-box-title">${game.name}</span>
+    <span class="arc-box-year">${heart}${shortYear}</span>`
+  if (game.spineImg) {
+    spine = `<img class="arc-box-img" src="${game.spineImg}" alt="">${heart}`
+  }
+
   return `
     <button class="arc-box" type="button" data-id="${game.id}" data-genre="${game.genre}" aria-label="${label}">
       <span class="arc-box-body">
         <span class="arc-box-face arc-box-spine">
-          <span class="arc-box-title">${game.name}</span>
-          <span class="arc-box-year">${heart}${shortYear}</span>
+          ${spine}
         </span>
         <span class="arc-box-face arc-box-cover">
           ${buildCoverArt(game)}

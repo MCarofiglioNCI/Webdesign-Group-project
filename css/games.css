@@ -46,10 +46,13 @@
    The shelf, boxes and box bodies all need preserve-3d to share this perspective.
    overflow: hidden, opacity or filter on any of them would flatten the boxes. */
 
+
+/* Commenting as I'm shifting the perspective to each box instead of the shelf, 
+so that the box's transforms are kept consistent across the shelf.
 .arc-shelf-stage {
-  perspective: 1100px;
+  perspective: 1800px;
   perspective-origin: 50% 40%;
-}
+} */
 
 /* Every row has the same height, so one repeating gradient can
    paint a plank (neon edge + board) at the bottom of each row. */
@@ -104,6 +107,8 @@
   background: none;
   color: var(--arc-text);
   cursor: pointer;
+  perspective: 900px;  /* perspective for the box's own transform */
+  perspective-origin: 500% -20%;
   transform-style: preserve-3d;
 }
 .arc-box:focus-visible { outline: none; }
@@ -244,50 +249,27 @@
 }
 
 
-/* ---------- Cover art (drawn in CSS) ----------
-   Dark-to-genre-colour gradient, a glowing circle (::before)
-   and scanlines on top (::after). Used on boxes and in the modal. */
-.arc-cover-art {
-  position: relative;
-  display: grid;
-  place-items: center;
-  overflow: hidden;
-  border-radius: 4px;
-  border: 1px solid var(--arc-line);
-  background: linear-gradient(135deg, var(--arc-bg), color-mix(in srgb, var(--box-color) 35%, var(--arc-bg)));
-}
-.arc-cover-art::before {
-  content: '';
-  position: absolute;
-  width: 45%;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: var(--box-color);
-  box-shadow: 0 0 24px var(--box-color);
-  opacity: .85;
-}
-.arc-cover-art::after {
-  content: '';
+/* ---------- Box art images ---------- */
+.arc-box-img {
   position: absolute;
   inset: 0;
-  background: repeating-linear-gradient(
-    to bottom,
-    transparent 0 6px,
-    color-mix(in srgb, var(--arc-bg) 65%, transparent) 6px 8px
-  );
+  width: 100%;
+  height: 100%;
 }
-.arc-cover-genre {
-  position: relative;
-  z-index: 1;   /* above the scanlines */
-  padding: .15rem .45rem;
-  font-size: .62rem;
-  font-weight: 700;
-  letter-spacing: .12em;
-  text-transform: uppercase;
-  color: var(--box-color);
-  background: color-mix(in srgb, var(--arc-bg) 85%, transparent);
-  border: 1px solid var(--box-color);
+.arc-box-spine .arc-box-img + .arc-box-heart {
+  position: relative;   /* on top of the image */
+  margin-top: auto;
+  padding: 0 .2rem;
+  background: var(--arc-bg);
+  border-radius: 3px;
 }
+.arc-modal-art .arc-box-img {
+  position: static;
+  height: auto;
+  border: 2px solid var(--box-color);
+  border-radius: var(--arc-radius);
+}
+
 
 /* Captions around the pulled-out box */
 .arc-box-label {
@@ -342,6 +324,7 @@
   }
   .arc-box-cover .arc-cover-art { height: 110px; }
   .arc-box-cta { display: block; padding-top: .5rem; }
+  .arc-box-cover .arc-box-img { position: static; height: auto; aspect-ratio: 165 / 230; }
 }
 
 /* Less motion: the box still steps out, but without animating */
