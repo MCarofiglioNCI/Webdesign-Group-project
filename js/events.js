@@ -22,6 +22,8 @@
 
 /*variables*/
 let activeCategory = '';
+let viewYear = new Date().getFullYear(); //calendar
+let viewMonth = new Date().getMonth(); //calendar
 
 /* -------------------------------------------------------------
    BUILD ONE EVENT CARD
@@ -77,45 +79,106 @@ function renderEventList() {
 }
 /* COUNTDOWN */
 
-  function updateCountdown(){
-    const now = new Date();
-    let nextEvent = null; //next event in calendar
-    let nextDate = null; //next event date (formatted)
+function updateCountdown() {
+  const now = new Date();
+  let nextEvent = null; //next event in calendar
+  let nextDate = null; //next event date (formatted)
 
-    EVENTS.forEach(event => {
-      const eventDate = new Date(event.date + 'T' + event.time); //formatting together the 2 part of the date-time in EVENT
+  EVENTS.forEach(event => {
+    const eventDate = new Date(event.date + 'T' + event.time); //formatting together the 2 part of the date-time in EVENT
 
-      if(eventDate > now && (nextDate === null || eventDate < nextDate)){
-        nextEvent = event;
-        nextDate = eventDate;
-      }
-    });
-
-    const countdownBox = document.getElementById('nextCountdown');
-    if(nextEvent === null){
-      countdownBox.textContent = 'No upcoming events'; //if there are no events in the future
-      return;
+    if (eventDate > now && (nextDate === null || eventDate < nextDate)) {
+      nextEvent = event;
+      nextDate = eventDate;
     }
-    else {
+  });
+
+  const countdownBox = document.getElementById('nextCountdown');
+  if (nextEvent === null) {
+    countdownBox.textContent = 'No upcoming events'; //if there are no events in the future
+    return;
+  }
+  else {
     const diff = nextDate - now; //time left in milliseconds 
     const totalSeconds = Math.floor(diff / 1000);
-    const seconds = totalSeconds % 60; 
+    const seconds = totalSeconds % 60;
     const totalMinutes = Math.floor(totalSeconds / 60);
     const minutes = totalMinutes % 60;
     const totalHours = Math.floor(totalMinutes / 60);
     const hours = totalHours % 24;
     const days = Math.floor(totalHours / 24);
+    /*adding 00 or 0 to the time format */
     const hoursText = String(hours).padStart(2, '0');
     const minutesText = String(minutes).padStart(2, '0');
     const secondsText = String(seconds).padStart(2, '0');
 
     let dayText = ' Days';
-    if (days === 1){ dayText = ' Day'}; //singular if only 1 day remaining
+    if (days === 1) { dayText = ' Day' }; //singular if only 1 day remaining
 
-    countdownBox.textContent = nextEvent.title + ' ' + days + dayText + ' ' + hoursText + ':' + minutesText + ':'+ secondsText;
+    countdownBox.textContent = nextEvent.title + ' ' + days + dayText + ' ' + hoursText + ':' + minutesText + ':' + secondsText;
 
-    }
   }
+}
+
+/* CALENDAR */
+
+function renderCalendar(){
+  
+  const firstDay = new Date(viewYear, viewMonth, 1);
+  const calTitle = document.getElementById('calTitle');
+  calTitle.textContent = firstDay.toLocaleDateString(ARC_I18N.locale, {month: 'long', year : 'numeric'});
+
+  const calWeekdays = document.getElementById('calWeekdays');
+  const weekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+  let weekdaysHtml = ''; //days of the week
+
+  weekdays.forEach(day => {
+    weekdaysHtml += `<div>${day}</div>`;
+
+  })
+
+  calWeekdays.innerHTML = weekdaysHtml;
+
+  const calGrid = document.getElementById('calGrid');
+  let firstDayIndex = firstDay.getDay() -1; //for calendar that start with monday instead of Sunday
+  const lastDay = new Date(viewYear, viewMonth +1, 0);
+  const numberOfDays = lastDay.getDate();
+  let gridHtml = '';
+  let today = new Date();
+
+  if(firstDayIndex <0){ //to convert negative result to 6 (sunday)
+    firstDayIndex = 6;
+  }
+
+  for (let day = 1; day <= firstDayIndex; day++){ //dates before today 
+    gridHtml += `<div class="arc-cal-day"></div>`;
+  }
+
+  for (let day = 1; day <= numberOfDays; day++){
+    let classes = 'arc-cal-day';
+    if(viewYear === today.getFullYear() && viewMonth === today.getMonth() && day === today.getDate()){
+    classes += ' arc-cal-today';
+    }
+    let hasEvent = false;
+    let dateStr = viewYear + '-' + String(viewMonth + 1).padStart(2, '0') + '-' + String(day).padStart(2, '0');
+
+    console.log(dateStr);
+
+    for (const event of EVENTS) {
+      if(event.date === dateStr){
+        hasEvent = true;
+        break;
+      }
+      
+    }
+     if(hasEvent){
+      classes += ' arc-cal-has';
+    } 
+    gridHtml += `<div class="${classes}">${day}</div>`;
+  }
+
+  calGrid.innerHTML = gridHtml;
+}
 
 
 /* BUTTONS LISTENER*/
@@ -136,6 +199,7 @@ categoryButtons.forEach(button => {
    START-UP
    ------------------------------------------------------------- */
 document.addEventListener('DOMContentLoaded', renderEventList);
+document.addEventListener('DOMContentLoaded', renderCalendar);
 document.addEventListener('DOMContentLoaded', updateCountdown);
 setInterval(updateCountdown, 1000); // every one second updates the countdown
 ARC_I18N.onChange(renderEventList);
