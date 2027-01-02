@@ -235,7 +235,6 @@ so that the box's transforms are kept consistent across the shelf.
 }
 
 /* Text on the cover */
-.arc-box-cover .arc-cover-art { height: 52%; flex-shrink: 0; }
 .arc-box-name { font-weight: 800; font-size: .85rem; text-transform: uppercase; line-height: 1.2; }
 .arc-box-meta { font-size: .72rem; color: var(--arc-muted); }
 .arc-box-cta {
@@ -322,7 +321,6 @@ so that the box's transforms are kept consistent across the shelf.
     border: 1px solid var(--arc-line);
     border-left: 8px solid var(--box-color);
   }
-  .arc-box-cover .arc-cover-art { height: 110px; }
   .arc-box-cta { display: block; padding-top: .5rem; }
   .arc-box-cover .arc-box-img { position: static; height: auto; aspect-ratio: 165 / 230; }
 }
@@ -335,11 +333,6 @@ so that the box's transforms are kept consistent across the shelf.
 
 
 /* ---------- Details modal ---------- */
-.arc-modal-art .arc-cover-art {
-  aspect-ratio: 4 / 3;
-  border: 2px solid var(--box-color);
-  border-radius: var(--arc-radius);
-}
 .arc-modal-art .arc-cover-genre { font-size: .8rem; }
 .arc-modal-desc { color: var(--arc-muted); }
 .arc-modal-facts {

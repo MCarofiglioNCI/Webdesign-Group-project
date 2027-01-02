@@ -1,6 +1,6 @@
 // games.js
 // Games page: shelf, filters, favourites and details modal
-// Owener: Michele
+// Owner: Michele
 
 function buildCoverArt(game) {
   const src = game.frontImg || `images/covers/placeholder-${game.genre}.png`
@@ -13,10 +13,8 @@ function buildCoverArt(game) {
 function buildGameBox(game) {
   const isFavourite = favourites.includes(game.id)
   const heart = isFavourite ? '<span class="arc-box-heart">♥</span>' : ''
-  const label = ARC_I18N.t('games.box.label', { name: game.name }) + (isFavourite ? ' (favourite)' : '')  
+  const label = `${game.name} - show details` + (isFavourite ? ' (favourite)' : '')  
   const shortYear = "'" + String(game.year).slice(2) // 1980 -> '80
-  const players = ARC_I18N.t('games.card.players', { players: game.players })
-  const price = ARC_I18N.t('games.card.price', { price: game.pricePerPlay.toFixed(2) })
 
   let spine = `
     <span class="arc-box-title">${game.name}</span>
@@ -34,10 +32,10 @@ function buildGameBox(game) {
         <span class="arc-box-face arc-box-cover">
           ${buildCoverArt(game)}
           <span class="arc-box-name">${game.name}</span>
-          <span class="arc-box-meta">${players} · ${price} ${heart}</span>
+          <span class="arc-box-meta">${game.players}P · €${game.pricePerPlay.toFixed(2)}/play ${heart}</span>
           <span class="arc-box-cta">Tap for details</span>
         </span>
-        <span class="arc-box-face arc-box-back"></span>
+        <span class="arc-box-face <span class="arc-box-meta">${game.players}P · €${game.pricePerPlay.toFixed(2)}/play ${heart}</span>arc-box-back"></span>
         <span class="arc-box-face arc-box-top"></span>
       </span>
       <span class="arc-box-label arc-box-label-title">${game.name}</span>
@@ -196,15 +194,7 @@ function findGameById(id) {
   })
 }
 
-// Descriptions are in js/lang/games.js. t() returns the key itself if there is none
-function getGameDescription(game) {
-  const key = 'games.data.' + game.id
-  const text = ARC_I18N.t(key)
-  return text === key ? '' : text
-}
-
 function openGameModal(game) {
-  const priceText = ARC_I18N.t('games.card.price', { price: game.pricePerPlay.toFixed(2) })
 
   document.getElementById('gameModalTitle').textContent = game.name
 
@@ -214,15 +204,15 @@ function openGameModal(game) {
         <div class="arc-modal-art">${buildCoverArt(game)}</div>
       </div>
       <div class="col-md-7">
-        <p class="arc-modal-desc">${getGameDescription(game)}</p>
+        <p class="arc-modal-desc">${GAME_DESCRIPTIONS[game.id] || ''}</p>
         <dl class="arc-modal-facts">
-          <dt>${ARC_I18N.t('games.modal.year')}</dt>    <dd>${game.year}</dd>
-          <dt>${ARC_I18N.t('games.modal.genre')}</dt>   <dd class="arc-modal-genre">${game.genre}</dd>
-          <dt>${ARC_I18N.t('games.modal.players')}</dt> <dd>${game.players}</dd>
-          <dt>${ARC_I18N.t('games.modal.price')}</dt>   <dd>${priceText}</dd>
+          <dt>Released</dt> <dd>${game.year}</dd>
+          <dt>Genre</dt>    <dd class="arc-modal-genre">${game.genre}</dd>
+          <dt>Players</dt>  <dd>${game.players}</dd>
+          <dt>Price</dt>    <dd>€${game.pricePerPlay.toFixed(2)}/play</dd>
         </dl>
         <div class="d-flex flex-wrap align-items-center gap-3">
-          <a class="arc-btn arc-btn-neon" href="booking.html?game=${game.id}">${ARC_I18N.t('games.card.book')}</a>
+          <a class="arc-btn arc-btn-neon" href="booking.html?game=${game.id}">Book a session</a>
           <button id="favButton" class="arc-chip" type="button" aria-pressed="${favourites.includes(game.id)}">♥ Favourite</button>
         </div>      
       </div>
@@ -273,5 +263,3 @@ document.addEventListener('DOMContentLoaded', function () {
 
 // The browser refills the dropdowns after the Back button, so filter again
 window.addEventListener('pageshow', applyFilters)
-
-ARC_I18N.onChange(applyFilters)

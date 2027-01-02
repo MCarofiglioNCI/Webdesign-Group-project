@@ -21,40 +21,27 @@
 
   <a class="arc-skip-link" href="#main" data-i18n="common.skip">Skip to main content</a>
 
-  <!-- ============================================================
-       HEADER / NAVIGATION
-       IDENTICAL on every page except the arc-active / aria-current
-       marker on the current page's link. Any change here must be
-       made on ALL pages - talk to the shell owner (Bence).
-       Text marked data-i18n is swapped by js/i18n.js.
-       ============================================================ -->
   <header>
     <nav class="navbar navbar-expand-lg sticky-top arc-navbar">
       <div class="container">
         <a class="navbar-brand arc-brand" href="index.html">
           <span class="arc-brand-mark" aria-hidden="true">NA</span>
-          <span data-i18n="common.meta.siteName">Neon Arcade</span>
+          <span>Neon Arcade</span>
         </a>
 
         <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
                 data-bs-target="#mainNav" aria-controls="mainNav" aria-expanded="false"
-                aria-label="Toggle navigation" data-i18n-aria-label="common.nav.toggle">
+                aria-label="Toggle navigation">
           <span class="navbar-toggler-icon"></span>
         </button>
 
         <div class="collapse navbar-collapse" id="mainNav">
           <ul class="navbar-nav ms-auto arc-nav-list">
-            <li class="nav-item"><a class="nav-link arc-nav-link" data-page="index"   href="index.html"   data-i18n="common.nav.home">Home</a></li>
-            <li class="nav-item"><a class="nav-link arc-nav-link" data-page="games"   href="games.html"   data-i18n="common.nav.games">Games</a></li>
-            <li class="nav-item"><a class="nav-link arc-nav-link" data-page="events"  href="events.html"  data-i18n="common.nav.events">Events</a></li>
-            <li class="nav-item"><a class="nav-link arc-nav-link" data-page="booking" href="booking.html" data-i18n="common.nav.booking">Booking</a></li>
-            <li class="nav-item"><a class="nav-link arc-nav-link" data-page="about"   href="about.html"   data-i18n="common.nav.about">About</a></li>
-
-            <!-- Language selector, filled by js/i18n.js -->
-            <li class="nav-item arc-lang-item">
-              <label class="arc-sr-only" for="langSelect" data-i18n="common.nav.langLabel">Language</label>
-              <select id="langSelect" class="form-select form-select-sm arc-lang-select" aria-label="Language"></select>
-            </li>
+            <li class="nav-item"><a class="nav-link arc-nav-link" data-page="index"   href="index.html"  >Home</a></li>
+            <li class="nav-item"><a class="nav-link arc-nav-link" data-page="games"   href="games.html"  >Games</a></li>
+            <li class="nav-item"><a class="nav-link arc-nav-link" data-page="events"  href="events.html" >Events</a></li>
+            <li class="nav-item"><a class="nav-link arc-nav-link" data-page="booking" href="booking.html">Booking</a></li>
+            <li class="nav-item"><a class="nav-link arc-nav-link" data-page="about"   href="about.html"  >About</a></li>
           </ul>
         </div>
       </div>

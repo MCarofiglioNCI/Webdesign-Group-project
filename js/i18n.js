@@ -31,7 +31,7 @@ const ARC_I18N = (function () {
   /* ---------------- Settings ---------------- */
 
   // Languages in the order they appear in the dropdown.
-  const SUPPORTED_LANGUAGES = ['en', 'it', 'hu', 'pl', 'fr'];
+  const SUPPORTED_LANGUAGES = ['en'];
   const DEFAULT_LANGUAGE = 'en';
   const STORAGE_KEY = 'arc-lang'; // name used in localStorage
 
