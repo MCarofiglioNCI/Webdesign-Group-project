@@ -20,7 +20,7 @@ Each person owns **specific HTML, JS and CSS files**. Only edit your own files, 
 | About   | `about.html`   | `css/about.css`   | `js/about.js`    | `js/lang/home.js`     | Member 1 |
 | Games   | `games.html`   | `css/games.css`   | `js/games.js`    | `js/lang/games.js`    | Michele  |
 | Events  | `events.html`  | `css/events.css`  | `js/events.js`   | `js/lang/events.js`   | Nicky    |
-| Booking | `booking.html` | `css/booking.css` | `js/booking.js`  | `js/lang/booking.js`  | Member 4 |
+| Booking | `booking.html` | `css/booking.css` | `js/booking.js`  | `js/lang/booking.js`  | Shady |
 
 Shared files (owned by Member 1, ask before changing): the navbar and
 footer in every page, `css/base.css`, `js/main.js`, `js/i18n.js`,
