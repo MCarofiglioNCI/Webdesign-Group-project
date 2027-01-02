@@ -5,8 +5,6 @@
    DONE (starter, to show the pattern):
      * lists ALL upcoming events in the right-hand column,
        each with a "Book this event" link
-
-   TODO (Member 3):
      * build the month calendar in #calGrid
          - weekday names in #calWeekdays, month name in #calTitle
          - #calPrev / #calNext buttons change month
@@ -17,11 +15,14 @@
        buildEventCard below)
      * category buttons (.arc-tabs [data-cat]) filter the events
      * countdown to the next event in #nextCountdown
+     * 
+    TODO :
    ============================================================= */
 
 
 /*variables*/
 let activeCategory = '';
+let selectedDate = ''; //calendar
 let viewYear = new Date().getFullYear(); //calendar
 let viewMonth = new Date().getMonth(); //calendar
 
@@ -34,17 +35,19 @@ function buildEventCard(event) {
     .toLocaleDateString(ARC_I18N.locale, { weekday: 'short', day: 'numeric', month: 'short' });
   let priceText;
 
-    if (event.price === 0) { //if the price is 0, display "Free" instead of "€0"
-      priceText = 'Free';
-    }
-    else priceText = 'From €' + event.price;
+  if (event.price === 0) { //if the price is 0, display "Free" instead of "€0"
+    priceText = 'Free';
+  }
+  else priceText = 'From €' + event.price;
 
   return `
     <article class="arc-card arc-card-pad mb-3">
-      <p class="arc-card-meta">${dateText} · ${event.time}</p>
+      <div class="arc-card-top">
+        <p class="arc-card-meta">${dateText} · ${event.time}</p>
+        <span class="arc-card-cat">${event.category}</span>
+      </div>
       <h3 class="arc-card-title">${event.title}</h3>
       <span class="arc-card-desc">${'Max participants: ' + event.capacity}</span>
-      <span class="arc-card-desc">${event.category}</span>
       <p class="arc-card-meta">${priceText}</p>
       <p class="arc-card-desc">${event.description}</p>
       <a class="arc-btn arc-btn-neon mt-2" href="booking.html?event=${event.id}">
@@ -66,13 +69,14 @@ function renderEventList() {
   let html = '';
   for (const event of EVENTS) {
     const eventDate = new Date(event.date + 'T' + event.time);
-    if (eventDate >= today && (activeCategory === '' || event.category === activeCategory)) {
+    if (
+      ((selectedDate === '' && eventDate >= today) || event.date === selectedDate) && (activeCategory === '' || event.category === activeCategory)) {
       html += buildEventCard(event);
     }
   }
 
   if (html === '') {
-    html = `<p class="arc-muted">${ARC_I18N.t('events.day.none')}</p>`;
+    html = `<p class="arc-muted arc-card-none arc-card-pad">${ARC_I18N.t('events.day.none')}</p>`;
   }
 
   container.innerHTML = html;
@@ -113,20 +117,20 @@ function updateCountdown() {
     const secondsText = String(seconds).padStart(2, '0');
 
     let dayText = ' Days';
-    if (days === 1) { dayText = ' Day' }; //singular if only 1 day remaining
+    if (days === 1) { dayText = ' Day'; } //singular if only 1 day remaining
 
-    countdownBox.textContent = nextEvent.title + ' ' + days + dayText + ' ' + hoursText + ':' + minutesText + ':' + secondsText;
+    countdownBox.innerHTML = `<span class="arc-countdown-title">NEXT EVENT:</span> ${nextEvent.title} <span class="arc-countdown-title">in </span>${days}${dayText} ${hoursText}:${minutesText}:${secondsText}`;
 
   }
 }
 
 /* CALENDAR */
 
-function renderCalendar(){
-  
+function renderCalendar() {
+
   const firstDay = new Date(viewYear, viewMonth, 1);
   const calTitle = document.getElementById('calTitle');
-  calTitle.textContent = firstDay.toLocaleDateString(ARC_I18N.locale, {month: 'long', year : 'numeric'});
+  calTitle.textContent = firstDay.toLocaleDateString(ARC_I18N.locale, { month: 'long', year: 'numeric' });
 
   const calWeekdays = document.getElementById('calWeekdays');
   const weekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
@@ -139,42 +143,44 @@ function renderCalendar(){
 
   calWeekdays.innerHTML = weekdaysHtml;
 
-  const calGrid = document.getElementById('calGrid');
-  let firstDayIndex = firstDay.getDay() -1; //for calendar that start with monday instead of Sunday
-  const lastDay = new Date(viewYear, viewMonth +1, 0);
+  let firstDayIndex = firstDay.getDay() - 1; //for calendar that start with monday instead of Sunday
+  const lastDay = new Date(viewYear, viewMonth + 1, 0);
   const numberOfDays = lastDay.getDate();
   let gridHtml = '';
   let today = new Date();
 
-  if(firstDayIndex <0){ //to convert negative result to 6 (sunday)
+  if (firstDayIndex < 0) { //to convert negative result to 6 (sunday)
     firstDayIndex = 6;
   }
 
-  for (let day = 1; day <= firstDayIndex; day++){ //dates before today 
-    gridHtml += `<div class="arc-cal-day"></div>`;
+  for (let day = 1; day <= firstDayIndex; day++) { //dates before today 
+    gridHtml += `<div class="arc-cal-day arc-cal-other"></div>`;
   }
 
-  for (let day = 1; day <= numberOfDays; day++){
+  for (let day = 1; day <= numberOfDays; day++) {
     let classes = 'arc-cal-day';
-    if(viewYear === today.getFullYear() && viewMonth === today.getMonth() && day === today.getDate()){
-    classes += ' arc-cal-today';
+    if (viewYear === today.getFullYear() && viewMonth === today.getMonth() && day === today.getDate()) {
+      classes += ' arc-cal-today';
     }
     let hasEvent = false;
     let dateStr = viewYear + '-' + String(viewMonth + 1).padStart(2, '0') + '-' + String(day).padStart(2, '0');
 
-    console.log(dateStr);
-
     for (const event of EVENTS) {
-      if(event.date === dateStr){
+      if (event.date === dateStr) {
         hasEvent = true;
         break;
       }
-      
+
     }
-     if(hasEvent){
+    if (hasEvent) {
       classes += ' arc-cal-has';
-    } 
-    gridHtml += `<div class="${classes}">${day}</div>`;
+    }
+
+    if (dateStr === selectedDate) {
+      classes += ' arc-cal-selected';
+    }
+
+    gridHtml += `<div class="${classes}" data-date="${dateStr}">${day}</div>`;
   }
 
   calGrid.innerHTML = gridHtml;
@@ -183,6 +189,10 @@ function renderCalendar(){
 
 /* BUTTONS LISTENER*/
 const categoryButtons = document.querySelectorAll('.arc-tabs [data-cat]');
+const calPrev = document.getElementById('calPrev');//previous month button
+const calNext = document.getElementById('calNext');//next month button
+const calGrid = document.getElementById('calGrid');
+
 categoryButtons.forEach(button => {
   button.addEventListener('click', () => {
     categoryButtons.forEach(otherBtn => {
@@ -192,9 +202,41 @@ categoryButtons.forEach(button => {
     button.classList.add('arc-chip-on');
     activeCategory = button.getAttribute('data-cat');
     renderEventList();
-  });  
+  });
 });
 
+
+calPrev.addEventListener('click', () => {
+  viewMonth--;
+  if (viewMonth < 0) { //if the month is less than 0, set it to december and decrease the year
+    viewMonth = 11;
+    viewYear--;
+  }
+  renderCalendar();
+});
+
+calNext.addEventListener('click', () => {
+  viewMonth++;
+  if (viewMonth > 11) { //if the month is greater than 11, set it to january and increase the year
+    viewMonth = 0;
+    viewYear++;
+  }
+  renderCalendar();
+});
+
+calGrid.addEventListener('click', (e) => {
+  const clickDate = e.target.getAttribute('data-date');
+  if (!clickDate) return;
+  if (selectedDate === clickDate) {
+    selectedDate = '';
+  }
+  else {
+    selectedDate = clickDate;
+  }
+
+  renderCalendar();
+  renderEventList();
+});
 /* -------------------------------------------------------------
    START-UP
    ------------------------------------------------------------- */
