@@ -51,10 +51,10 @@
             <li class="nav-item"><a class="nav-link arc-nav-link" data-page="about"   href="about.html"   data-i18n="common.nav.about">About</a></li>
 
             <!-- Language selector, filled by js/i18n.js -->
-            <li class="nav-item arc-lang-item">
+            <!-- <li class="nav-item arc-lang-item">
               <label class="arc-sr-only" for="langSelect" data-i18n="common.nav.langLabel">Language</label>
               <select id="langSelect" class="form-select form-select-sm arc-lang-select" aria-label="Language"></select>
-            </li>
+            </li> -->
           </ul>
         </div>
       </div>
@@ -79,7 +79,7 @@
 
     <div class="row g-4">
       <!-- Calendar, built by js/events.js -->
-      <div class="col-lg-7">
+      <div class="col-lg-5">
         <div class="arc-calendar">
           <div class="arc-cal-head">
             <button id="calPrev" class="arc-cal-nav" type="button" aria-label="Previous month" data-i18n-aria-label="events.cal.prev">&lt;</button>
@@ -91,8 +91,7 @@
         </div>
       </div>
       <!-- Events for the selected day -->
-      <div class="col-lg-5">
-        <h2 id="dayTitle" class="h5 arc-day-title"></h2>
+      <div class="col-lg-7">
         <div id="dayEvents"></div>
       </div>
     </div>
