@@ -38,7 +38,19 @@ ARC_I18N.addTranslations('games', {
       'outrun': 'Sit-down cabinet with a wheel, gear stick and pedals. Pick your route at every fork and beat the clock to the finish.',
       'ddr': 'Two dance pads, flashing arrows and plenty of sweat. Step in time with the music on easy, standard or heavy.',
       'time-crisis': 'Light-gun shooter with a foot pedal to duck behind cover. Team up with a friend on the linked two-player cabinet.',
-      'pinball-addams': 'A four-player table full of ramps, magnets and Thing, who reaches out of his box to steal your ball.'
+      'pinball-addams': 'A four-player table full of ramps, magnets and Thing, who reaches out of his box to steal your ball.',
+      'donkey-kong': 'Jump the barrels, climb the ladders and reach the top. Simple to pick up, very hard to beat.',
+      'bubble-bobble': 'Two little dragons trap enemies in bubbles and pop them for fruit. Best played with a friend.',
+      'tetris': 'Falling blocks, full lines and rising panic. Play solo or race someone side by side.',
+      'puzzle-bobble': 'Aim, bounce and match three bubbles of the same colour before the ceiling comes down.',
+      'nba-jam': 'Two-on-two basketball with huge dunks and hardly any rules. Bring three friends.',
+      'daytona-usa': 'Two linked seats, one stock car race. Learn to drift the last corner or eat dust.',
+      'marvel-capcom': 'Pick a team of three and tag them in and out. Loud, fast and full of special moves.',
+      'golden-tee': 'Golf with a trackball. Roll it back, push it forward and try to stay out of the water.',
+      'guitar-hero': 'Two guitar controllers and a stage-sized sound system. Hit the notes as they scroll down.',
+      'pac-man-battle': 'Four Pac-Men in one maze. Eat a power pellet, grow bigger and swallow your friends.',
+      'mario-kart': 'Kart racing with a real wheel and pedals. Throw items, drift and link up for four-player races.',
+      'godzilla': 'A modern table with ramps, moving toys and a city to flatten. Up to four players take turns.'
     }
   }
 });
