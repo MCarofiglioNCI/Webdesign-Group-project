@@ -35,7 +35,7 @@ function buildGameBox(game) {
           <span class="arc-box-meta">${game.players}P · €${game.pricePerPlay.toFixed(2)}/play ${heart}</span>
           <span class="arc-box-cta">Tap for details</span>
         </span>
-        <span class="arc-box-face <span class="arc-box-meta">${game.players}P · €${game.pricePerPlay.toFixed(2)}/play ${heart}</span>arc-box-back"></span>
+        <span class="arc-box-face arc-box-back"></span>
         <span class="arc-box-face arc-box-top"></span>
       </span>
       <span class="arc-box-label arc-box-label-title">${game.name}</span>
